@@ -1,5 +1,14 @@
 # Website validation
 
+## UWAS v0.11.44 content refresh, December 1, 2026
+
+- Target identity verified against the published tag, `VERSION` and asset metadata: `v0.11.44`, revision `ffddadc6e113481b73df38e4985b46f7afa1f730`. All 17 documentation source references exist at that revision. The catalog has 15 published-release summaries, including all 10 published releases after v0.11.31 through the target, with exactly one latest entry.
+- Updated the main product surfaces and operational guides; added `/docs/upgrading/` with cumulative operator changes. Binary URLs, decimal MB sizes and `SHA256SUMS` match the five published assets. Structured data exposes `softwareVersion: v0.11.44`.
+- The first build stopped at the existing Next.js 16.4.2 security check. Updated Next.js to 16.4.6, ESLint to 10.16.0 and TypeScript ESLint to 8.74.0, plus compatible transitive fixes. `npm ci` passed from the final lockfile; `npm audit` reported zero vulnerabilities. The final lint, TypeScript, 29 tests (zero failed/skipped), production build and export validation passed.
+- The production export contains 31 HTML files / 28 canonical public routes. All internal links, section anchors, assets, CNAME, `.nojekyll`, robots and sitemap checks passed.
+- Browser checks covered every canonical route at 375px and 1280px: 56 passing route/width combinations, no document overflow, H1 present, current structured version and pinned guide references. Visually inspected the desktop changelog and mobile upgrade guide. No browser console errors were observed. Local documentation search found the new upgrade guide and opened it with the search dialog dismissed; all five download links and the checksum link pointed to v0.11.44.
+- These checks cover the website and its dependencies. UWAS server operation, PHP runtime upgrades and backup/migration execution were not run for this content task.
+
 ## UWAS v0.11.31 content refresh, October 22, 2026
 
 - Reviewed the published v0.11.31 tag (`3f9c6e71e21ef5ad89006cb10a75e39c54b9f8e2`), tagged changelog and upgrade notes, and live release asset metadata. Added v0.11.31/v0.11.29 summaries, current download sizes, PHP/runtime upgrade guidance and cache/rate-limit behavior changes. Excluded main’s unreleased changes.

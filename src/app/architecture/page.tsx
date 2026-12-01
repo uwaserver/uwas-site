@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { ArrowRight, ArrowUpRight } from "lucide-react";
 import { PageHeading, CTA } from "@/components/ui";
-import { REPO } from "@/lib/content";
+import { REPO, SOURCE_REVISION } from "@/lib/content";
 export const metadata: Metadata = {
   title: "Architecture",
   description:
@@ -55,11 +55,11 @@ export default function Architecture() {
             ],
             [
               "Domain-level decisions",
-              "IP rules, access controls, WAF and bandwidth checks apply per domain. The rewrite engine and cache lookup run before dispatch to a static, PHP, reverse-proxy or redirect handler.",
+              "IP rules, access controls, WAF and bandwidth checks apply per domain. Rewrites and cache lookup precede the handler. File-serving paths validate the file actually opened against the document root.",
             ],
             [
               "Memory meets disk",
-              "L1 memory and L2 disk store cacheable responses. ESI, tag purge and stale handling support more sophisticated content delivery without installing a separate caching service.",
+              "L1 memory and L2 disk store cacheable responses. ESI, tag purge and stale handling support content delivery; purge invalidation also covers writes and promotions still in flight.",
             ],
             [
               "A private control plane",
@@ -67,7 +67,7 @@ export default function Architecture() {
             ],
             [
               "Managed workloads",
-              "PHP-FPM, native runtimes, databases and containers remain separate processes where required. UWAS coordinates their routing and administration; they are not embedded language runtimes.",
+              "PHP-CGI/PHP-FPM, native runtimes, databases and containers remain separate processes. UWAS coordinates routing and lifecycle; PHP-CGI and wp-cli use web/site accounts, and shared system FPM pools cannot enforce per-domain resource limits.",
             ],
             [
               "Configuration that can change",
@@ -81,7 +81,7 @@ export default function Architecture() {
           ))}
         </div>
         <div style={{ marginTop: 40 }}>
-          <a className="text-link" href={`${REPO}/blob/main/ARCHITECTURE.md`}>
+          <a className="text-link" href={`${REPO}/blob/${SOURCE_REVISION}/ARCHITECTURE.md`}>
             Explore the upstream architecture
             <ArrowUpRight size={16} />
           </a>

@@ -1,6 +1,6 @@
 # UWAS website
 
-The UWAS product website, built with Next.js 16.4.2, React 19.3.1, TypeScript and Motion 14.3.0. It exports ordinary HTML/CSS/JS for GitHub Pages and the custom domain `uwaserver.com`.
+The UWAS product website, built with Next.js 16.4.6, React 19.3.1, TypeScript and Motion 14.3.0. It exports ordinary HTML/CSS/JS for GitHub Pages and the custom domain `uwaserver.com`.
 
 ## Develop
 
@@ -28,7 +28,7 @@ The static preview runs at `http://127.0.0.1:4317`. This deliberately avoids por
 
 - Site-wide interactive SVG background with geometric motifs, depth, local pointer reactions and bounded request echoes; animated SVG hero diagram, interactive stack comparison, configuration examples and illustrative dashboard explorer.
 - Features with category filtering, use cases, architecture, downloads, changelog, licensing, enterprise contact, brand assets and privacy pages.
-- Documentation overview and 16 guides, with navigation, code copying, section anchors and adjacent-guide links.
+- Documentation overview and 17 guides, including release upgrade guidance, with navigation, code copying, section anchors and adjacent-guide links.
 - Local documentation search (Ctrl/Cmd+K), including an empty state, keyboard focus and native modal behavior.
 - Light, dark and system themes; saved theme preference; system-change handling.
 - Mobile navigation and layouts tested from 320 pixels through 3840×2160.
@@ -42,6 +42,8 @@ The dashboard and MCP examples are explicitly illustrative. They never connect t
 ## Content maintenance
 
 `src/lib/content.ts` is the central source for the reviewed UWAS version, installation command, documentation, feature descriptions and recent release summaries. `src/app/download/page.tsx` holds the reviewed release asset names and sizes. Update these together when UWAS publishes a release. Read `docs/SOURCE-REVIEW.md` for the source snapshot and important corrections.
+
+The current content snapshot targets **UWAS v0.11.44** (December 1, 2026), revision `ffddadc6e113481b73df38e4985b46f7afa1f730`. Documentation references point to that reviewed revision. The changelog follows published GitHub releases; tag-only changes are summarized under the release that shipped them. Upgrade guidance covers PHP management and worker permissions, backup completeness, migration conflicts, deploy lifecycle and management API changes since v0.11.31.
 
 The source review is a product/content review, not a security certification or a complete code audit of the UWAS server.
 

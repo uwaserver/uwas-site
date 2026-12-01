@@ -1,6 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Footer, Header } from "@/components/ui";
-import { REPO } from "@/lib/content";
+import { REPO, VERSION } from "@/lib/content";
 import { SiteBackground } from "@/components/site-background";
 import { mouseEffectsScript } from "@/lib/background-animations";
 import { themeScript } from "@/lib/theme-preference";
@@ -68,6 +68,7 @@ export default function RootLayout({
               "@context": "https://schema.org",
               "@type": "SoftwareApplication",
               name: "UWAS",
+              softwareVersion: VERSION,
               applicationCategory: "DeveloperApplication",
               operatingSystem: "Linux, macOS",
               url: "https://uwaserver.com",

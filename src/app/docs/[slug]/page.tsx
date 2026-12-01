@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
-import { docs, REPO, SOURCE_REVISION, VERSION } from "@/lib/content";
+import { docs, REPO, REVIEW_DATE, SOURCE_REVISION, VERSION } from "@/lib/content";
 import { CodeBlock } from "@/components/ui";
 export const dynamicParams = false;
 export function generateStaticParams() {
@@ -43,7 +43,7 @@ export default async function DocPage({
         <p className="docs-intro">{doc.summary}</p>
         <div className="doc-meta">
           <span>UWAS {VERSION}</span>
-          <span>Release notes reviewed October 22, 2026</span>
+          <span>Release notes reviewed {REVIEW_DATE}</span>
           <a
             href={`${REPO}/blob/${SOURCE_REVISION}/${doc.source}`}
             target="_blank"
@@ -89,7 +89,11 @@ export default async function DocPage({
             complete configuration reference
             <ArrowUpRight size={12} />
           </a>{" "}
-          and the upstream upgrade notes for your release.
+          and the{" "}
+          <Link className="text-link" href="/docs/upgrading/">
+            upgrade guide
+          </Link>{" "}
+          for your release.
         </div>
         <nav className="doc-pagination" aria-label="Adjacent documentation">
           {index > 0 && (

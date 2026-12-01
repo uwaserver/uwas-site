@@ -24,11 +24,11 @@ const cases = [
   {
     Icon: Code2,
     title: "WordPress, with room to grow.",
-    body: "Bring familiar PHP applications and rewrite rules. Use the included dashboard for WordPress management, or keep your workflow in YAML and the CLI.",
+    body: "Bring PHP 8.2+ applications and rewrite rules. Manage WordPress and PHP patch updates from the dashboard or CLI, with runtime permissions suited to each site.",
     points: [
       "PHP-FPM connection pooling",
       ".htaccess rewrite imports",
-      "WordPress installation and management workflows",
+      "PHP updates, WordPress management and migration checks",
     ],
     link: "wordpress",
     label: "Explore WordPress hosting",
@@ -39,7 +39,7 @@ const cases = [
     body: "Run native Node.js, Python, Ruby and Go applications or container workloads. Keep app supervision, Git deployment and public domain routing in one platform.",
     points: [
       "Native, custom and Docker runtimes",
-      "Build detection and health checks",
+      "Build detection and HTTP health checks",
       "Private repositories and deploy webhooks",
     ],
     link: "applications",

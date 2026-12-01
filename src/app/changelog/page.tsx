@@ -52,8 +52,9 @@ export default function Changelog() {
             <ArrowUpRight size={16} />
           </a>
           <aside className="callout">
-            v0.11.30, v0.11.27 and v0.11.24 were tags without published binaries.
-            Their changes shipped in v0.11.31, v0.11.28 and v0.11.25 respectively.
+            This list follows published GitHub releases. Tag changes from
+            v0.11.32, v0.11.35 and v0.11.41 are covered by v0.11.33, v0.11.36
+            and v0.11.42 respectively. The repository has the complete tag history.
           </aside>
         </div>
       </section>

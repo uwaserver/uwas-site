@@ -1,8 +1,9 @@
 export const REPO = "https://github.com/uwaserver/uwas";
-export const VERSION = "v0.11.31";
+export const VERSION = "v0.11.44";
+export const REVIEW_DATE = "December 1, 2026";
 export const INSTALL =
   "curl -fsSL https://raw.githubusercontent.com/uwaserver/uwas/main/install.sh | sh";
-export const SOURCE_REVISION = "3f9c6e71e21ef5ad89006cb10a75e39c54b9f8e2";
+export const SOURCE_REVISION = "ffddadc6e113481b73df38e4985b46f7afa1f730";
 
 export const configurations = {
   "Static site": `global:
@@ -98,7 +99,7 @@ export const features = [
     group: "Web server",
     title: "Your PHP has a home.",
     description:
-      "FastCGI connection pooling, per-domain PHP 8.2+ versions and an Apache-compatible rewrite engine for .htaccess imports.",
+      "Serve PHP 8.2+ over FastCGI, manage version updates and removal, and import .htaccess rewrite rules for existing sites.",
     tags: ["PHP-FPM", "WordPress", ".htaccess"],
     doc: "wordpress",
   },
@@ -108,7 +109,7 @@ export const features = [
     group: "Platform",
     title: "From commit to running app.",
     description:
-      "Deploy Node.js, Python, Ruby, Go, custom and Docker apps. Build, restart and health-check from one workflow.",
+      "Deploy Node.js, Python, Ruby, Go, custom and Docker apps with Git builds, live logs and HTTP health checks.",
     tags: ["Git deploy", "Health checks", "Docker"],
     doc: "applications",
   },
@@ -168,7 +169,7 @@ export const features = [
     group: "Operations",
     title: "Have a way back.",
     description:
-      "Schedule backups to local storage, S3 or SFTP. Clone a site for staging or migrate files and databases over SSH.",
+      "Schedule local, S3 or SFTP backups while retaining complete recovery points. Clone sites for staging or migrate over SSH with database conflict checks.",
     tags: ["S3 + SFTP", "Staging", "Migration"],
     doc: "backups",
   },
@@ -248,8 +249,8 @@ export const docs: Doc[] = [
       },
       {
         title: "Build from source",
-        body: "The reviewed release’s go.mod requires Go 1.26.10 or newer. Build with the project Makefile.",
-        code: "git clone https://github.com/uwaserver/uwas.git\ncd uwas\nmake build\n\n# Binary: bin/uwas",
+        body: "The reviewed release’s go.mod requires Go 1.26.11 or newer. Check out the release tag and build with the project Makefile.",
+        code: `git clone --branch ${VERSION} --depth 1 https://github.com/uwaserver/uwas.git\ncd uwas\nmake build\n\n# Binary: bin/uwas`,
       },
       {
         title: "Run as a Linux service",
@@ -260,7 +261,42 @@ export const docs: Doc[] = [
         title: "Update intentionally",
         body: "Read UPGRADING.md and the release notes before updating, particularly on multi-user servers. Back up your configuration first. The update script downloads the latest binary and restarts the service.",
         code: "uwas backup\ncurl -fsSL https://raw.githubusercontent.com/uwaserver/uwas/main/update.sh | sh",
-        note: "v0.11.31 needs no configuration or data migration. Update host PHP separately to a patched release and rebuild PHP and WordPress container images; updating the UWAS binary does not patch PHP.",
+        note: "v0.11.44 needs no configuration or data migration. Review PHP worker permissions, database conflicts and webhook header validation before upgrading. Update host PHP separately and refresh PHP/WordPress images; replacing UWAS does not patch those runtimes. See the Upgrading guide for the changes since v0.11.31.",
+      },
+    ],
+  },
+  {
+    slug: "upgrading",
+    title: `Upgrading to ${VERSION}`,
+    category: "Start here",
+    summary: "Prepare for the runtime and operator changes since v0.11.31.",
+    source: "UPGRADING.md",
+    sections: [
+      {
+        title: "Plan the upgrade",
+        body: "v0.11.44 is a drop-in security release with no configuration or data migration. Back up configuration and site data, read the intervening upgrade notes and verify your installed version after updating. Rebuild or pull fresh container images as well as replacing the UWAS binary.",
+        code: "uwas version\nuwas backup\n\n# After updating\nuwas version\nuwas config validate\nuwas doctor",
+      },
+      {
+        title: "Check PHP permissions and updates",
+        body: "PHP-CGI workers run as the web account; wp-cli runs as the web-root owner, or the web account for a root-owned site. Ensure that account can read site files and wp-config.php. Manage installed PHP patches with uwas php update; end-of-life branches below 8.2 can only be removed. Updating UWAS alone does not update host PHP.",
+        code: "uwas php list\nuwas php update all",
+      },
+      {
+        title: "Check configuration and automation",
+        body: "Unknown apps.d keys are rejected. An explicitly empty process environment variable overrides .env, while ${VAR:-fallback} uses its fallback for an empty value. Editing apps.d and reloading applies the new definition on the app’s next start or restart. MCP enable/disable and admin-key rotation take effect on reload.",
+      },
+      {
+        title: "Protect backups and migration targets",
+        body: "Incomplete backups do not prune older complete ones. A stopped MariaDB/MySQL container makes its backup incomplete; PostgreSQL Docker databases are not dumped. SSH migration refuses a local database that already contains tables and refuses an existing database user. Choose unused names before migrating. Validate backup schedules and test restoration.",
+      },
+      {
+        title: "Review management API changes",
+        body: "Own-password changes and API-key regeneration require the current password; database import requires the configured PIN. Duplicate database creation returns 409. Firewall delete/move supports an expected-rule check and returns 409 if that rule number changed. Webhook and notification headers must have valid HTTP token names, no control characters in values and no case-insensitive duplicate names.",
+      },
+      {
+        title: "Verify traffic and operating tools",
+        body: "Configure trusted proxies for a same-host nginx or cloudflared so bot-guard checks use the real client address. Test port-qualified wildcard hosts, Apache-compatible query-discard rewrites and app health paths. SFTP permits absolute symlinks only inside its root; the terminal may drain final shell output for up to two seconds. Doctor --fix targets Apache/Nginx listeners on ports 80/443 when listener information is available.",
       },
     ],
   },
@@ -279,17 +315,17 @@ export const docs: Doc[] = [
       },
       {
         title: "Split domains into files",
-        body: "Use domains_dir to load domain YAML files from a directory. Each per-domain file contains a domain object directly, without a domains wrapper.",
+        body: "Use domains_dir to load domain YAML files from a directory. Each file contains a domain object directly, without a domains wrapper. Dot-prefixed files are ignored. Domains loaded with include are saved back to their source file when edited from the dashboard.",
         code: "# uwas.yaml\ndomains_dir: domains.d\n\n# domains.d/example.com.yaml\nhost: example.com\ntype: static\nroot: /var/www/example.com\nssl:\n  mode: auto",
       },
       {
         title: "Environment values and validation",
-        body: "The upstream example uses environment substitutions for sensitive values. Supply those variables in the server environment, avoid committing secrets, and validate before reloading.",
+        body: "The upstream example uses environment substitutions for sensitive values. ${VAR:-fallback} uses its fallback for an unset or empty variable; an explicitly empty process value overrides .env. Unknown keys in apps.d files and invalid enabled-backup schedules are rejected. Keep secrets outside version control.",
         code: 'global:\n  admin:\n    enabled: true\n    listen: "127.0.0.1:9443"\n    api_key: "${UWAS_ADMIN_KEY}"',
       },
       {
         title: "Apply changes",
-        body: "The CLI can validate and reload configuration. A SIGHUP rebuilds per-domain request handling chains. Back up the working configuration before substantial changes.",
+        body: "The CLI can validate and reload configuration. A SIGHUP rebuilds per-domain request handling chains; MCP enable/disable and admin-key rotation take effect on reload. Edited apps.d definitions apply on the app’s next start or restart. Back up the working configuration before substantial changes.",
         code: "uwas config validate\nuwas reload",
       },
     ],
@@ -308,7 +344,7 @@ export const docs: Doc[] = [
       },
       {
         title: "Enable HTTP/3",
-        body: "QUIC uses UDP on the HTTPS port. UWAS advertises HTTP/3 with Alt-Svc. Open UDP 443 alongside the standard TCP HTTP and HTTPS listeners.",
+        body: "QUIC uses UDP on the HTTPS port. UWAS advertises HTTP/3 with Alt-Svc only after its UDP listener binds successfully. Open UDP 443 alongside the standard TCP HTTP and HTTPS listeners.",
         code: 'global:\n  http_listen: ":80"\n  https_listen: ":443"\n  http3: true',
       },
       {
@@ -344,6 +380,10 @@ export const docs: Doc[] = [
         title: "Response headers on proxy domains",
         body: "A cache rule’s cache_control value is sent to clients on proxied domains, on both cache misses and hits. Review these rules when upgrading because clients may start receiving headers previously overwritten by the origin.",
       },
+      {
+        title: "Keep dynamic PHP responses dynamic",
+        body: "On PHP domains, extension-based caching applies only to files that exist on disk. PATH_INFO and front-controller URLs such as /index.php/app.js remain dynamic. Purges invalidate in-flight writes and promotions too, so a pending write cannot put a purged page back into the cache.",
+      },
     ],
   },
   {
@@ -360,12 +400,16 @@ export const docs: Doc[] = [
       },
       {
         title: "Choose a balancing strategy",
-        body: "UWAS supports round-robin, least connections, IP hash, URI hash, random and sticky routing. The documented YAML spelling for least connections is least_conn. Weights, circuit breakers and canary routing let you tune distribution and failures.",
+        body: "UWAS supports round-robin, least connections, IP hash, URI hash, random and sticky routing. The YAML spelling for least connections is least_conn. WebSocket tunnels count toward active connections, and TE: trailers is preserved for trailer-aware backends. Weights, circuit breakers and canary routing tune distribution and failures.",
       },
       {
         title: "Proxy a managed app",
         body: "Applications managed by UWAS can be addressed through apps:// names. Keep the application definition in apps.d and the public host route in the domain configuration.",
         code: configurations["Application"],
+      },
+      {
+        title: "Health paths and trusted proxies",
+        body: "On a proxy domain, /healthz reaches the upstream; /.well-known/health remains the server-wide check. Behind a same-host nginx or cloudflared, configure trusted proxies so forwarding headers yield the real client address. Port-qualified wildcard hosts such as *.example.com:8443 match their port and provide fallback matching for other ports and SNI.",
       },
     ],
   },
@@ -383,7 +427,17 @@ export const docs: Doc[] = [
       },
       {
         title: "Update PHP alongside UWAS",
-        body: "The v0.11.31 upgrade notes require PHP 8.2.35, 8.3.36, 8.4.27 or 8.5.12 or newer within the corresponding branch for CVE-2026-109618 and CVE-2026-109619. Update PHP on every host separately: the UWAS binary does not patch it. The dashboard flags vulnerable and end-of-life installs; Docker users must rebuild the PHP and WordPress images.",
+        body: "The php2shell fixes are in PHP 8.2.35, 8.3.36, 8.4.27 and 8.5.12 or newer within those branches. UWAS also recognizes Debian/Ubuntu changelog evidence of backported fixes. Use the dashboard’s Update now / Update all actions or the CLI to patch installed PHP; replacing the UWAS binary does not patch it. Rebuild PHP and WordPress container images too.",
+        code: "uwas php list\nuwas php update all\n\n# Remove an unused version; attached domains prevent removal\nuwas php uninstall 8.1",
+      },
+      {
+        title: "Install from supported package sources",
+        body: "On Debian/Ubuntu, installation uses the distribution archive when it has the requested version, otherwise packages.sury.org on supported releases. Preview the install plan before running it. PHP updates and removal support Debian/Ubuntu, the RHEL family and Alpine; unsupported distributions receive an explanatory message.",
+        code: "uwas php install-info 8.3",
+      },
+      {
+        title: "Choose worker identity and limits deliberately",
+        body: "PHP-CGI runs as the web account; wp-cli runs as the site’s owner, falling back to the web account for root-owned roots. Site files and wp-config.php must be readable by that account. Per-domain resource limits cannot be enforced on a shared system PHP-FPM pool; UWAS logs that limitation as an error at start and on update.",
       },
       {
         title: "Bring your rewrite rules",
@@ -391,7 +445,7 @@ export const docs: Doc[] = [
       },
       {
         title: "Manage from the dashboard",
-        body: "The WordPress page includes install and management workflows, plugin updates, debug mode and error logs. Per-domain PHP settings let sites use different installed PHP versions. Verify each site’s extensions and database connectivity.",
+        body: "The WordPress page includes install and management workflows, plugin updates, debug mode and error logs. Installation refuses conflicting directories such as an existing wp-content before changing the site. Per-domain PHP settings let sites use different installed versions; verify extensions, permissions and database connectivity.",
       },
     ],
   },
@@ -409,12 +463,16 @@ export const docs: Doc[] = [
       },
       {
         title: "Connect Git",
-        body: "Persist deploy settings in the app definition or use the dashboard. When build_cmd is empty, UWAS attempts build detection. A configured health_path checks for an HTTP 2xx/3xx response after startup.",
+        body: "Persist deploy settings in the app definition or use the dashboard. When build_cmd is empty, UWAS attempts build detection. A health_path requires a 2xx/3xx response; redirects are accepted without being followed. Manual deploy forms can override the branch and health path for one deploy.",
         code: "deploy:\n  git_url: https://github.com/your-org/your-app.git\n  git_branch: main\n  health_path: /health\n  branch_filter: main",
       },
       {
         title: "Private repos and deploy events",
-        body: "Private repositories support HTTPS tokens or SSH deploy keys. Configure a webhook secret and use the app webhook endpoint from the upstream guide. Live deploy logs stream to the dashboard. Failed deployments can reset an existing repository to its previous commit; this does not roll back external databases.",
+        body: "Private repositories support HTTPS tokens or SSH deploy keys. Deploy webhooks act on push events and preserve an operator-stopped app’s state. Live deploy logs stream to the dashboard. Failed deployments can reset an existing repository to its previous commit; this does not roll back external databases.",
+      },
+      {
+        title: "Lifecycle changes during a build",
+        body: "Post-build restarts use the app’s currently stored definition, preserving edits made during the build and leaving deleted apps deleted. Docker deploy cancellation is refused during container replacement so it cannot leave the domain halfway through the swap. Review child-process environment filtering when builds or apps need their own credentials.",
       },
     ],
   },
@@ -432,7 +490,7 @@ export const docs: Doc[] = [
       },
       {
         title: "Work across the platform",
-        body: "The dashboard contains 42 pages covering domains, applications, PHP, DNS, files, database management, backups, metrics, logs, terminal access and settings. Its own dark and light themes are built in.",
+        body: "The dashboard contains 42 pages covering domains, applications, PHP lifecycle management, DNS, files, databases, backups, metrics, logs, terminal access and settings. PHP update/uninstall tasks expose progress, and backup schedules preserve non-day and compound intervals. Dark and light themes are built in.",
       },
       {
         title: "Choose an interface",
@@ -456,11 +514,15 @@ export const docs: Doc[] = [
       },
       {
         title: "Administrative access",
-        body: "UWAS includes admin, reseller and user roles, TOTP two-factor authentication and audit logging. The admin API and MCP listeners should stay private. Use the current hashed-credential workflow; legacy plaintext API-key fallback is opt-in.",
+        body: "UWAS includes admin, reseller and user roles, TOTP two-factor authentication and audit logging. Own-password changes and API-key regeneration require the current password; database import requires the configured PIN. Keep admin and MCP listeners private. Legacy plaintext API-key fallback is opt-in.",
       },
       {
         title: "Auto-block and the firewall",
         body: "Connection-level thresholds can identify aborted handshakes and excessive connections. Canonical-host redirects now count toward domain rate limits, and global rate-limit rejections feed auto-block when feed_rate_hits is enabled. Observe dry-run behavior and review max_rate_hits for shared NAT clients before enforcing thresholds. Behind a proxy, configure trusted proxies and allowlists carefully.",
+      },
+      {
+        title: "Files and SFTP stay within the site",
+        body: "Static files, X-Sendfile, location roots and directory listings check the file actually opened against the document root. PHP variant sources, Composer dependency trees, node_modules and lock files are blocked from static serving. SFTP supports parent-directory navigation and absolute symlink targets inside its root; paths through links leaving the root remain refused.",
       },
       {
         title: "Report a vulnerability",
@@ -482,12 +544,12 @@ export const docs: Doc[] = [
       },
       {
         title: "Enable the listener",
-        body: "The upstream sample uses a loopback MCP listener on port 9444. Review the current server implementation and your client’s supported transport before connecting. Do not expose a management listener directly to the public Internet.",
+        body: "The upstream sample uses a loopback MCP listener on port 9444. Changing global.mcp.enabled takes effect on save and reload. Review your client’s supported transport and keep the management listener private.",
         code: 'global:\n  mcp:\n    enabled: true\n    listen: "127.0.0.1:9444"',
       },
       {
         title: "Keep a human in the loop",
-        body: "Give an AI client access appropriate to its task. Start with server inspection, review proposed management actions and verify the result in the CLI or dashboard. Available operations and authentication are defined by the current upstream implementation.",
+        body: "Give an AI client access appropriate to its task. Start with inspection, review proposed changes and verify results in the CLI or dashboard. For cache_purge, an absent or empty-string tag requests a full purge; null and non-string tags are rejected. Check operation payloads against the reviewed server implementation.",
       },
     ],
   },
@@ -504,12 +566,12 @@ export const docs: Doc[] = [
       },
       {
         title: "Logs for operations",
-        body: "Configure JSON, text or common-log output globally. The dashboard exposes application and server views; audit logging records administrative actions with timestamps and IPs.",
+        body: "Configure JSON, text or common-log output globally. A bounded logging queue prevents backed-up output from blocking requests and reports dropped lines. Audit entries cover mutating operations. The web terminal drains final shell output for up to two seconds after exit; tunnel log tails retain the connector’s final messages.",
         code: "global:\n  log_level: info\n  log_format: json",
       },
       {
         title: "Connect operational events",
-        body: "Webhooks support signed HMAC-SHA256 event delivery and retries. Configure receivers to verify signatures and handle duplicate deliveries. The platform also includes alert integrations; consult upstream settings for supported providers and current event names.",
+        body: "Webhooks support HMAC-SHA256 signatures and retries. Receivers should verify signatures and handle duplicate deliveries. Header names must be valid HTTP tokens, header values cannot contain control characters, and names cannot repeat with different casing; invalid saves return 400. Removing, disabling or unsubscribing a webhook stops its queued deliveries and retries.",
       },
     ],
   },
@@ -526,8 +588,16 @@ export const docs: Doc[] = [
         code: "uwas backup\nuwas restore",
       },
       {
+        title: "Retain complete recovery points",
+        body: "A backup missing domain files, certificates or a database dump is incomplete and does not prune older complete backups. A stopped MariaDB/MySQL Docker container also makes its backup incomplete; PostgreSQL Docker databases are not dumped. Restore paths and opened source files are checked against their allowed roots.",
+      },
+      {
+        title: "Keep the schedule you intended",
+        body: "Enabled-backup schedules are validated during configuration loading. The dashboard preserves intervals such as 36h and compound durations such as 1h30m0s instead of rounding them to whole days. Overlapping saves keep the persisted configuration and running schedule aligned.",
+      },
+      {
         title: "Clone and migrate sites",
-        body: "Dashboard workflows can clone domains for staging and migrate site files over SSH with database dump/import. Review credentials, storage requirements and DNS cutover before moving a live site.",
+        body: "Dashboard workflows clone domains for staging and migrate files over SSH with database dump/import. SSH migration refuses a local database that already contains tables and an existing database user; choose unused names. Failed copies and database clones stop and report partial work instead of claiming success. Review credentials, storage and DNS cutover before moving a live site.",
       },
       {
         title: "Convert existing configurations",
@@ -560,6 +630,11 @@ export const docs: Doc[] = [
         code: "uwas domain list\nuwas cert list\nuwas cache stats\nuwas php list\nuwas user list\nuwas doctor",
       },
       {
+        title: "PHP lifecycle and diagnostics",
+        body: "Inspect installed PHP and apply patch updates through the admin API. Uninstall refuses versions attached to domains. Doctor checks the configured certificate/domain directories; --fix targets Apache/Nginx using ports 80/443, with legacy behavior only when the listener list cannot be read.",
+        code: "uwas php list\nuwas php update all\nuwas php uninstall 8.1\nuwas doctor",
+      },
+      {
         title: "Manage the lifecycle",
         body: "Use stop and restart for the running instance. Installing and uninstalling the systemd service is a Linux administration workflow. Review the command help before operations that change service state.",
         code: "uwas restart\nuwas stop\n\n# Linux systemd setup\nsudo uwas install\nsudo systemctl start uwas",
@@ -588,6 +663,10 @@ export const docs: Doc[] = [
         body: "Domain creation and deletion, reloads, cache purges and application deployment change the server. Use narrowly scoped credentials where supported, check response status codes, and avoid exposing the admin API to a public frontend. Never put management credentials into browser-delivered code.",
       },
       {
+        title: "Handle validation and conflicts",
+        body: "Treat status codes as part of the contract: creating an existing database returns 409; SSH migration rejects populated databases and existing users; invalid webhook/notification headers return 400. Firewall delete/move can send expect with the rule previously read and receive 409 if its number now refers to another rule. Database import and credential changes require their configured PIN or password checks.",
+      },
+      {
         title: "Verify against the running version",
         body: "Endpoint details and payloads evolve. Use internal/admin/routes.go and the corresponding handlers for your exact version, rather than assuming this introductory guide is a generated API schema.",
       },
@@ -604,7 +683,7 @@ export const docs: Doc[] = [
       {
         title: "Start with the upstream stack",
         body: "The repository includes a Dockerfile, a Compose file, a PHP service and a MariaDB service. Clone the repository and inspect docker-compose.yml and docker/uwas.yaml before starting.",
-        code: "git clone https://github.com/uwaserver/uwas.git\ncd uwas",
+        code: `git clone --branch ${VERSION} --depth 1 https://github.com/uwaserver/uwas.git\ncd uwas`,
       },
       {
         title: "Provide your secrets",
@@ -619,7 +698,7 @@ export const docs: Doc[] = [
       },
       {
         title: "Refresh PHP and WordPress images",
-        body: "The v0.11.31 release updates the PHP image and WordPress FPM/CLI bases to PHP 8.3.36. Rebuild the PHP service and any WordPress images you use when upgrading; replacing only the UWAS binary leaves those PHP runtimes unchanged.",
+        body: "The reviewed PHP image uses PHP 8.3.36 and upgrades affected Alpine packages; v0.11.43 also refreshes packages across UWAS, WordPress and MariaDB images. Rebuild or pull fresh images when upgrading. Replacing only the UWAS binary leaves the container runtimes unchanged.",
       },
       {
         title: "Reach the dashboard privately",
@@ -633,8 +712,124 @@ export const docs: Doc[] = [
 export const releases = [
   {
     version: VERSION,
-    date: "October 21, 2026",
+    date: "December 1, 2026",
     type: "Latest release",
+    title: "Stronger file boundaries. Safer operations.",
+    items: [
+      "Docroot checks validate the file actually opened, closing symlink-swap escapes in static serving, X-Sendfile, location roots, directory listings and CLI backups.",
+      "SSH migration refuses populated databases and existing database accounts. App deploys preserve edits and deletions made while a build is running.",
+      "Cloudflare tunnel lifecycle and final logs, PHP pool addresses, backup schedules and blocked-host persistence stay consistent during concurrent changes.",
+      "Port-qualified wildcard hosts match correctly. Doctor avoids stopping Apache/Nginx on unrelated ports when it can inspect listeners, and self-update re-exec works without systemd.",
+      "SFTP parent navigation and in-root absolute symlinks work; terminal sessions retain final shell output. Webhook and notification saves reject invalid or duplicate headers.",
+      "Brotli moves to v1.2.7; dashboard react-router and cross-spawn dependencies receive advisory fixes.",
+    ],
+  },
+  {
+    version: "v0.11.43",
+    date: "November 22, 2026",
+    type: "Security maintenance",
+    title: "Refreshed dependencies and container packages.",
+    items: [
+      "golang.org/x/net moves to v0.62.0 with updated x/crypto, x/sync, x/sys and x/text dependencies.",
+      "UWAS, PHP, WordPress and MariaDB images update affected Alpine/Ubuntu packages, including musl, zlib, libxml2, libexpat, MariaDB client and apt.",
+      "No configuration or data migration. Docker users should rebuild or pull fresh images.",
+    ],
+  },
+  {
+    version: "v0.11.42",
+    date: "November 22, 2026",
+    type: "Security & reliability",
+    title: "More reliable isolation, reloads and recovery.",
+    items: [
+      "Source builds require Go 1.26.11. Re-added hostnames no longer inherit prior owners’ cache, analytics or cron history; duplicate database creation returns 409.",
+      "Incomplete backups retain older recovery points. Firewall rule updates can detect stale rule numbers, and concurrent cache writes cannot undo a purge.",
+      "Admin-key rotation, MCP enable/disable and edited application definitions take effect through their reload/start lifecycle. Deploy health checks honor 2xx/3xx responses.",
+      "RewriteCond backreferences and query-string discard match Apache behavior; SFTP shutdown, terminal sessions, PHP worker lifecycle and Route53 concurrency receive fixes.",
+      "Includes v0.11.41 fixes for cleaned-path guards, failed clone/migration cleanup and backup completeness.",
+    ],
+  },
+  {
+    version: "v0.11.40",
+    date: "October 31, 2026",
+    type: "Security & operations",
+    title: "Safer tenant files and runtime identities.",
+    items: [
+      "PHP-CGI workers and wp-cli run under the appropriate web/site account. Root-owned tenant writes and ownership changes refuse unsafe symlinks.",
+      "PHP variant sources, Composer dependency trees, node_modules and lock files are blocked from static serving; configuration exports redact secrets.",
+      "Database import requires the configured PIN, and regenerating your own API key requires the current password.",
+      "Shutdown, domain include persistence, Nginx/Apache migration and request/cache resource bounds receive reliability fixes.",
+    ],
+  },
+  {
+    version: "v0.11.39",
+    date: "October 27, 2026",
+    type: "Authentication & caching",
+    title: "Keep dynamic PHP private and 2FA usable.",
+    items: [
+      "PHP domains cache by extension only for files that exist on disk; PATH_INFO and front-controller output remain dynamic.",
+      "Dashboard 2FA works across repeated requests, terminal and SSE streams, with a new prompt when the stored code expires.",
+      "Bot-guard checks apply to same-host forwarded requests; cache hits honor Range and conditional requests. PHP images refresh curl packages.",
+    ],
+  },
+  {
+    version: "v0.11.38",
+    date: "October 27, 2026",
+    type: "Operations & diagnostics",
+    title: "Clearer errors and more faithful protocols.",
+    items: [
+      "HTTP/3 is advertised only when its UDP listener binds. Enabled-backup schedules are validated, and mutating routes record audit entries.",
+      "WordPress installation, Apache-compatible rewrites, DNS MX priorities and alert email formatting receive fixes.",
+      "Dashboard pages expose load errors and retry states; API collections consistently return empty arrays rather than null.",
+    ],
+  },
+  {
+    version: "v0.11.37",
+    date: "October 27, 2026",
+    type: "Access & reliability",
+    title: "Explicit failures, safer account changes.",
+    items: [
+      "Changing your own password requires the current password. Database remote access refuses an existing account instead of reporting an unset password.",
+      "Clone creation and configuration-write failures report errors without hanging the panel or claiming success.",
+      "Proxy-domain /healthz reaches the upstream; certificate ownership, PHP task progress and circuit-breaker probe handling receive fixes.",
+    ],
+  },
+  {
+    version: "v0.11.36",
+    date: "October 24, 2026",
+    type: "Security & compatibility",
+    title: "Tighter package handling and predictable inputs.",
+    items: [
+      "PHP repository keyrings use a protected download location; uninstall checks attached domains when the task runs.",
+      "Empty environment fallbacks follow POSIX semantics, MCP rejects null/non-string purge tags, and reverse proxies preserve TE: trailers.",
+      "Dependency and PHP-image advisory fixes accompany the changes from the unpublished v0.11.35 tag.",
+    ],
+  },
+  {
+    version: "v0.11.34",
+    date: "October 22, 2026",
+    type: "PHP lifecycle & security",
+    title: "Update and remove PHP from one place.",
+    items: [
+      "PHP Update now, Update all and Uninstall actions arrive in the dashboard, API and CLI, with background progress and attached-domain checks.",
+      "Child processes filter more credential environment variables, uptime probes ignore proxy environment settings, and disabled PHP versions cannot be assigned.",
+      "Docker build failures leave the live container running; negative cache limits are rejected at configuration load.",
+    ],
+  },
+  {
+    version: "v0.11.33",
+    date: "October 22, 2026",
+    type: "Security & installation",
+    title: "Updated PHP sources and container dependencies.",
+    items: [
+      "Debian/Ubuntu PHP installation uses the distribution archive when possible, otherwise packages.sury.org on supported releases.",
+      "PHP advisory detection recognizes Debian/Ubuntu backported fixes recorded in package changelogs.",
+      "Docker builder/OpenSSL and dashboard dependencies receive advisory fixes; includes the v0.11.32 tag changes.",
+    ],
+  },
+  {
+    version: "v0.11.31",
+    date: "October 21, 2026",
+    type: "PHP & runtime security",
     title: "Updated PHP images and runtime safeguards.",
     items: [
       "PHP and WordPress container images move to PHP 8.3.36 for the php2shell fixes (CVE-2026-109618 and CVE-2026-109619). Update host PHP separately and rebuild container images when upgrading.",
@@ -700,7 +895,7 @@ export const faqs = [
   },
   {
     q: "Can I bring an existing WordPress site?",
-    a: "Yes. UWAS connects to PHP-FPM, imports .htaccess rewrite rules and includes WordPress management workflows. Check PHP extensions, database connectivity and application-specific Apache directives before cutting over.",
+    a: "Yes. UWAS connects to PHP over FastCGI, imports .htaccess rewrite rules and includes WordPress management. Check PHP extensions, file permissions and database connectivity before cutting over. SSH migration refuses populated target databases and existing database users, so choose unused names.",
   },
   {
     q: "Is UWAS open source?",

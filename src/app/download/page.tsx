@@ -9,11 +9,11 @@ export const metadata: Metadata = {
   alternates: { canonical: "/download/" },
 };
 const assets = [
-  ["Linux", "x86-64", "uwas-linux-amd64", "18.7 MB"],
-  ["Linux", "ARM64", "uwas-linux-arm64", "17.4 MB"],
-  ["macOS", "Intel", "uwas-darwin-amd64", "19.1 MB"],
-  ["macOS", "Apple Silicon", "uwas-darwin-arm64", "17.8 MB"],
-  ["Windows", "x86-64", "uwas-windows-amd64.exe", "19.1 MB"],
+  ["Linux", "x86-64", "uwas-linux-amd64", "19.3 MB"],
+  ["Linux", "ARM64", "uwas-linux-arm64", "18.0 MB"],
+  ["macOS", "Intel", "uwas-darwin-amd64", "19.7 MB"],
+  ["macOS", "Apple Silicon", "uwas-darwin-arm64", "18.4 MB"],
+  ["Windows", "x86-64", "uwas-windows-amd64.exe", "19.7 MB"],
 ];
 export default function DownloadPage() {
   return (

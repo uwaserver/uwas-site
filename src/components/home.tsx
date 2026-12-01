@@ -196,7 +196,7 @@ export function Hero() {
               <span className="status-dot" />
               <span>{VERSION} is here</span>
               <span className="badge-divider" />
-              Meet your new stack
+              See what’s new
               <ChevronRight size={14} />
             </Link>
             <h1>
@@ -683,7 +683,7 @@ export function HomeBody() {
               </h2>
             </div>
             <p>
-              Domains to databases. Deployments to diagnostics.
+              PHP updates to scheduled backups. Deployments to diagnostics.
               <br />A complete view, included in the binary.
             </p>
           </div>
