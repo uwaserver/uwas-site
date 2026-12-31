@@ -1,5 +1,12 @@
 # Website validation
 
+## Immediate upstream release dispatch
+
+- Published `uwaserver/uwas/.github/workflows/refresh-site.yml` in commit `1d4265851867791169f30ab70006f81bda76f9a4`. It reacts to successful `Release` workflow completion (covering publication by `GITHUB_TOKEN`), stable external release publication, and manual dispatch. The fixed destination is the website's `pages.yml` on `main`.
+- `actionlint` v1.7.12 passed on both source and site workflows. The website's 41 existing tests passed. This change touches workflow configuration and operator documentation, not the frontend rendering or UWAS server implementation.
+- Manual source run `52975102817` selected the latest stable publication successfully, then failed at the explicit `UWAS_SITE_DEPLOY_TOKEN` credential gate. The downstream dispatch step was skipped. Immediate cross-repo operation is therefore **not yet activated or verified end-to-end**; the site-scoped Actions-write token must be added to the upstream repository's Actions secrets, then the source workflow rerun.
+- Deploy-key registration was rejected by the repository's policy (`Deploy keys are disabled for this repository`). That policy was not modified; no deploy key/secret was installed and the locally generated key files were removed. The existing timer remains a fallback until the token-based event path is activated.
+
 ## Automatic release synchronization, December 31, 2026
 
 - Replaced manual release/version/download catalogs with snapshots generated from the latest stable published GitHub release. The initial snapshot is v0.11.52 at `4038fee857c160a24f03a9f4b1497440516df702`, including 25 stable published release entries. `releases:sync` followed by `releases:check` reported unchanged data; importing the same release is idempotent.
