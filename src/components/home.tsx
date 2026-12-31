@@ -194,7 +194,7 @@ export function Hero() {
           <Reveal>
             <Link href="/changelog/" className="release-badge">
               <span className="status-dot" />
-              <span>{VERSION} is here</span>
+              <span>Latest stable: {VERSION}</span>
               <span className="badge-divider" />
               See what’s new
               <ChevronRight size={14} />

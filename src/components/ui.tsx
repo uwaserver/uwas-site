@@ -26,6 +26,7 @@ import { ThemePicker } from "./theme-picker";
 import { AnimationToggle } from "./animation-toggle";
 import { OxogStudio } from "./oxog-studio";
 import { docs, REPO, VERSION } from "@/lib/content";
+import { latestRelease } from "@/lib/release-info";
 
 function Github({ size = 19 }: { size?: number }) {
   return (
@@ -226,8 +227,8 @@ export function Header() {
     <>
       <aside className="announcement" aria-label="Latest release">
         <Link href="/changelog/">
-          <span className="announcement-pill">{VERSION}</span> A little less
-          stack. A lot more server. <ArrowRight size={14} />
+          <span className="announcement-pill">{VERSION}</span> Latest stable release
+          <ArrowRight size={14} />
         </Link>
       </aside>
       <header className="site-header">
@@ -487,7 +488,7 @@ export function Footer() {
         <span>© {new Date().getFullYear()} UWAS contributors.</span>
         <span>AGPL-3.0 + commercial licensing</span>
         <a
-          href={`${REPO}/releases/tag/${VERSION}`}
+          href={latestRelease.releaseUrl}
           className="release-indicator"
         >
           <span className="status-dot" />

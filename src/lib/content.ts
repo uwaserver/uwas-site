@@ -1,5 +1,8 @@
+import { latestRelease } from "./release-info";
+
 export const REPO = "https://github.com/uwaserver/uwas";
-export const VERSION = "v0.11.44";
+export const VERSION = latestRelease.version;
+export const DOCS_VERSION = "v0.11.44";
 export const REVIEW_DATE = "December 1, 2026";
 export const INSTALL =
   "curl -fsSL https://raw.githubusercontent.com/uwaserver/uwas/main/install.sh | sh";
@@ -250,7 +253,7 @@ export const docs: Doc[] = [
       {
         title: "Build from source",
         body: "The reviewed release’s go.mod requires Go 1.26.11 or newer. Check out the release tag and build with the project Makefile.",
-        code: `git clone --branch ${VERSION} --depth 1 https://github.com/uwaserver/uwas.git\ncd uwas\nmake build\n\n# Binary: bin/uwas`,
+        code: `git clone --branch ${DOCS_VERSION} --depth 1 https://github.com/uwaserver/uwas.git\ncd uwas\nmake build\n\n# Binary: bin/uwas`,
       },
       {
         title: "Run as a Linux service",
@@ -267,7 +270,7 @@ export const docs: Doc[] = [
   },
   {
     slug: "upgrading",
-    title: `Upgrading to ${VERSION}`,
+    title: `Upgrading to ${DOCS_VERSION}`,
     category: "Start here",
     summary: "Prepare for the runtime and operator changes since v0.11.31.",
     source: "UPGRADING.md",
@@ -683,7 +686,7 @@ export const docs: Doc[] = [
       {
         title: "Start with the upstream stack",
         body: "The repository includes a Dockerfile, a Compose file, a PHP service and a MariaDB service. Clone the repository and inspect docker-compose.yml and docker/uwas.yaml before starting.",
-        code: `git clone --branch ${VERSION} --depth 1 https://github.com/uwaserver/uwas.git\ncd uwas`,
+        code: `git clone --branch ${DOCS_VERSION} --depth 1 https://github.com/uwaserver/uwas.git\ncd uwas`,
       },
       {
         title: "Provide your secrets",
@@ -705,185 +708,6 @@ export const docs: Doc[] = [
         body: "The Compose stack binds the admin publication to 127.0.0.1. Access it locally or forward it over SSH. Mount and back up persistent data deliberately; container removal and data recovery are separate operations.",
         code: "ssh -L 9443:127.0.0.1:9443 user@your-server\n\n# http://127.0.0.1:9443/_uwas/dashboard/",
       },
-    ],
-  },
-];
-
-export const releases = [
-  {
-    version: VERSION,
-    date: "December 1, 2026",
-    type: "Latest release",
-    title: "Stronger file boundaries. Safer operations.",
-    items: [
-      "Docroot checks validate the file actually opened, closing symlink-swap escapes in static serving, X-Sendfile, location roots, directory listings and CLI backups.",
-      "SSH migration refuses populated databases and existing database accounts. App deploys preserve edits and deletions made while a build is running.",
-      "Cloudflare tunnel lifecycle and final logs, PHP pool addresses, backup schedules and blocked-host persistence stay consistent during concurrent changes.",
-      "Port-qualified wildcard hosts match correctly. Doctor avoids stopping Apache/Nginx on unrelated ports when it can inspect listeners, and self-update re-exec works without systemd.",
-      "SFTP parent navigation and in-root absolute symlinks work; terminal sessions retain final shell output. Webhook and notification saves reject invalid or duplicate headers.",
-      "Brotli moves to v1.2.7; dashboard react-router and cross-spawn dependencies receive advisory fixes.",
-    ],
-  },
-  {
-    version: "v0.11.43",
-    date: "November 22, 2026",
-    type: "Security maintenance",
-    title: "Refreshed dependencies and container packages.",
-    items: [
-      "golang.org/x/net moves to v0.62.0 with updated x/crypto, x/sync, x/sys and x/text dependencies.",
-      "UWAS, PHP, WordPress and MariaDB images update affected Alpine/Ubuntu packages, including musl, zlib, libxml2, libexpat, MariaDB client and apt.",
-      "No configuration or data migration. Docker users should rebuild or pull fresh images.",
-    ],
-  },
-  {
-    version: "v0.11.42",
-    date: "November 22, 2026",
-    type: "Security & reliability",
-    title: "More reliable isolation, reloads and recovery.",
-    items: [
-      "Source builds require Go 1.26.11. Re-added hostnames no longer inherit prior owners’ cache, analytics or cron history; duplicate database creation returns 409.",
-      "Incomplete backups retain older recovery points. Firewall rule updates can detect stale rule numbers, and concurrent cache writes cannot undo a purge.",
-      "Admin-key rotation, MCP enable/disable and edited application definitions take effect through their reload/start lifecycle. Deploy health checks honor 2xx/3xx responses.",
-      "RewriteCond backreferences and query-string discard match Apache behavior; SFTP shutdown, terminal sessions, PHP worker lifecycle and Route53 concurrency receive fixes.",
-      "Includes v0.11.41 fixes for cleaned-path guards, failed clone/migration cleanup and backup completeness.",
-    ],
-  },
-  {
-    version: "v0.11.40",
-    date: "October 31, 2026",
-    type: "Security & operations",
-    title: "Safer tenant files and runtime identities.",
-    items: [
-      "PHP-CGI workers and wp-cli run under the appropriate web/site account. Root-owned tenant writes and ownership changes refuse unsafe symlinks.",
-      "PHP variant sources, Composer dependency trees, node_modules and lock files are blocked from static serving; configuration exports redact secrets.",
-      "Database import requires the configured PIN, and regenerating your own API key requires the current password.",
-      "Shutdown, domain include persistence, Nginx/Apache migration and request/cache resource bounds receive reliability fixes.",
-    ],
-  },
-  {
-    version: "v0.11.39",
-    date: "October 27, 2026",
-    type: "Authentication & caching",
-    title: "Keep dynamic PHP private and 2FA usable.",
-    items: [
-      "PHP domains cache by extension only for files that exist on disk; PATH_INFO and front-controller output remain dynamic.",
-      "Dashboard 2FA works across repeated requests, terminal and SSE streams, with a new prompt when the stored code expires.",
-      "Bot-guard checks apply to same-host forwarded requests; cache hits honor Range and conditional requests. PHP images refresh curl packages.",
-    ],
-  },
-  {
-    version: "v0.11.38",
-    date: "October 27, 2026",
-    type: "Operations & diagnostics",
-    title: "Clearer errors and more faithful protocols.",
-    items: [
-      "HTTP/3 is advertised only when its UDP listener binds. Enabled-backup schedules are validated, and mutating routes record audit entries.",
-      "WordPress installation, Apache-compatible rewrites, DNS MX priorities and alert email formatting receive fixes.",
-      "Dashboard pages expose load errors and retry states; API collections consistently return empty arrays rather than null.",
-    ],
-  },
-  {
-    version: "v0.11.37",
-    date: "October 27, 2026",
-    type: "Access & reliability",
-    title: "Explicit failures, safer account changes.",
-    items: [
-      "Changing your own password requires the current password. Database remote access refuses an existing account instead of reporting an unset password.",
-      "Clone creation and configuration-write failures report errors without hanging the panel or claiming success.",
-      "Proxy-domain /healthz reaches the upstream; certificate ownership, PHP task progress and circuit-breaker probe handling receive fixes.",
-    ],
-  },
-  {
-    version: "v0.11.36",
-    date: "October 24, 2026",
-    type: "Security & compatibility",
-    title: "Tighter package handling and predictable inputs.",
-    items: [
-      "PHP repository keyrings use a protected download location; uninstall checks attached domains when the task runs.",
-      "Empty environment fallbacks follow POSIX semantics, MCP rejects null/non-string purge tags, and reverse proxies preserve TE: trailers.",
-      "Dependency and PHP-image advisory fixes accompany the changes from the unpublished v0.11.35 tag.",
-    ],
-  },
-  {
-    version: "v0.11.34",
-    date: "October 22, 2026",
-    type: "PHP lifecycle & security",
-    title: "Update and remove PHP from one place.",
-    items: [
-      "PHP Update now, Update all and Uninstall actions arrive in the dashboard, API and CLI, with background progress and attached-domain checks.",
-      "Child processes filter more credential environment variables, uptime probes ignore proxy environment settings, and disabled PHP versions cannot be assigned.",
-      "Docker build failures leave the live container running; negative cache limits are rejected at configuration load.",
-    ],
-  },
-  {
-    version: "v0.11.33",
-    date: "October 22, 2026",
-    type: "Security & installation",
-    title: "Updated PHP sources and container dependencies.",
-    items: [
-      "Debian/Ubuntu PHP installation uses the distribution archive when possible, otherwise packages.sury.org on supported releases.",
-      "PHP advisory detection recognizes Debian/Ubuntu backported fixes recorded in package changelogs.",
-      "Docker builder/OpenSSL and dashboard dependencies receive advisory fixes; includes the v0.11.32 tag changes.",
-    ],
-  },
-  {
-    version: "v0.11.31",
-    date: "October 21, 2026",
-    type: "PHP & runtime security",
-    title: "Updated PHP images and runtime safeguards.",
-    items: [
-      "PHP and WordPress container images move to PHP 8.3.36 for the php2shell fixes (CVE-2026-109618 and CVE-2026-109619). Update host PHP separately and rebuild container images when upgrading.",
-      "PHP 8.2+ is the supported floor. The dashboard flags vulnerable and end-of-life installs, and the installer refuses older branches.",
-      "Go 1.26.10 addresses certificate distrust in crypto/x509; dashboard and upstream docs dependencies receive Vite advisory fixes.",
-      "Dashboard PHP installation passes the selected PHP version correctly. This release supersedes the unpublished v0.11.30 tag.",
-    ],
-  },
-  {
-    version: "v0.11.29",
-    date: "October 20, 2026",
-    type: "Security & reliability",
-    title: "Steadier under load. More precise caching.",
-    items: [
-      "Go 1.26.9 and golang.org/x/net v0.60.0 address HTTP/2 vulnerabilities; proxy mirrors drop client-supplied forwarding headers.",
-      "A bounded logging queue prevents backed-up log output from stalling requests; dropped lines are counted and reported.",
-      "Canonical-host redirects respect domain rate limits, and global rate-limit rejections feed auto-block.",
-      "Client no-cache headers no longer bypass the response cache. Origin freshness caps TTL, domain purges cover aliases and www, and cache_control rules reach proxy clients.",
-      "Backup restore rechecks path containment, WordPress config rewriting avoids duplicate definitions, and database explorer limits handle SQL comments and identifiers.",
-    ],
-  },
-  {
-    version: "v0.11.28",
-    date: "October 6, 2026",
-    type: "Reliability & protection",
-    title: "More dependable, down to the details.",
-    items: [
-      "Image conversions are published atomically so concurrent requests cannot read partially written files.",
-      "Domain backups fail when a database dump fails, instead of appearing complete.",
-      "WAF file_probe protection ships for scanner requests to backup and secret filenames.",
-      "Alert titles explain operational events, including HTTP 5xx spikes.",
-    ],
-  },
-  {
-    version: "v0.11.26",
-    date: "October 2, 2026",
-    type: "Reliability & security",
-    title: "Routing and operator safeguards.",
-    items: [
-      "Weighted round-robin honors configured backend weights; failed half-open probes re-open circuit breakers.",
-      "The SQL explorer rejects EXPLAIN ANALYZE and Docker arguments reject short-flag bypasses.",
-      "DNS record identifiers are escaped and nested zones use the longest matching name.",
-      "WebSocket forwarding derives protocol and host from the actual connection.",
-    ],
-  },
-  {
-    version: "v0.11.25",
-    date: "September 30, 2026",
-    type: "Maintenance",
-    title: "A fresh release, with dependency fixes.",
-    items: [
-      "Publishes the v0.11.24 changes with updated dashboard dependencies.",
-      "File Manager pagination reaches every entry in a directory; new uploads and saves use mode 0600.",
-      "Cache key components are length-prefixed to avoid collisions.",
     ],
   },
 ];

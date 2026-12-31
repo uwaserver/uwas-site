@@ -1870,6 +1870,82 @@ button {
   color: var(--muted);
   font-size: 10px;
 }
+.latest-release-card {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  padding: clamp(24px, 3vw, 40px);
+  margin-bottom: 48px;
+  border: 1px solid var(--blue);
+  border-radius: 12px;
+  background: var(--surface);
+}
+.latest-release-card > div {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+.latest-release-card strong {
+  font-size: clamp(32px, 4vw, 52px);
+  letter-spacing: -0.045em;
+  overflow-wrap: anywhere;
+}
+.latest-release-card time {
+  color: var(--muted);
+  font-size: 13px;
+}
+.release-markdown {
+  margin: 24px 0;
+  overflow-wrap: anywhere;
+}
+.release-markdown :is(h3, h4, h5, h6) {
+  font-size: 18px;
+  margin: 28px 0 16px;
+  letter-spacing: -0.025em;
+}
+.release-markdown p {
+  font-size: 13px;
+  line-height: 1.9;
+}
+.release-markdown a {
+  color: var(--blue);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.release-markdown :not(pre) > code {
+  color: var(--text);
+  font-size: 0.9em;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 1px 4px;
+  overflow-wrap: anywhere;
+}
+.release-markdown pre,
+.release-markdown table {
+  display: block;
+  max-width: 100%;
+  overflow-x: auto;
+}
+.release-markdown pre {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 16px;
+}
+.release-markdown :is(th, td) {
+  padding: 8px 12px;
+  border: 1px solid var(--border);
+  font-size: 12px;
+}
+.release-markdown blockquote {
+  border-left: 2px solid var(--blue);
+  margin: 20px 0;
+  padding-left: 18px;
+}
 .release-list {
   max-width: calc(var(--prose-width) + 15rem);
 }

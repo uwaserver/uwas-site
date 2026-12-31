@@ -1,5 +1,13 @@
 # Website validation
 
+## Automatic release synchronization, December 31, 2026
+
+- Replaced manual release/version/download catalogs with snapshots generated from the latest stable published GitHub release. The initial snapshot is v0.11.52 at `4038fee857c160a24f03a9f4b1497440516df702`, including 25 stable published release entries. `releases:sync` followed by `releases:check` reported unchanged data; importing the same release is idempotent.
+- Added 12 behavioral tests for release extraction, fenced examples, stable/publication filtering, tagged VERSION matching, complete assets, annotated tags, pagination, immutable source/credential boundaries, dry checks, preserving prior files on network/publication races, a new-version transition across both snapshots, deployed-fingerprint comparison, and safe rendered Markdown. The full suite passed: 41 tests, zero failed/skipped.
+- Clean `npm ci`, lint, TypeScript, production build and export validation passed. `npm audit` reported zero vulnerabilities after compatible transitive fixes. The export has 31 HTML files / 28 canonical public routes, matching release identities and structured versions, with local links, anchors, assets and Pages metadata valid.
+- Browser checked every canonical route at 1280px and 375px, plus home/changelog/download/upgrade-guide at 320px and 768px: 64 combinations, no document overflow, no incorrect structured/banner release version and no mislabeled guide review. No browser console errors observed. Inspected desktop/mobile latest-release cards, rendered subsection headings and Markdown, home label, five release URLs/sizes, checksum URL and latest upgrade-notes link. The card’s download button opened the correct page.
+- The workflow synchronizes before main/manual builds and polls every ten minutes, validates before deployment, and skips unchanged scheduled deploys by comparing the live fingerprint. `repository_dispatch` provides an optional immediate integration; this task does not install a cross-repository credential or upstream release hook. Scheduler execution and hosted deployment are separate from these local checks.
+
 ## UWAS v0.11.44 content refresh, December 1, 2026
 
 - Target identity verified against the published tag, `VERSION` and asset metadata: `v0.11.44`, revision `ffddadc6e113481b73df38e4985b46f7afa1f730`. All 17 documentation source references exist at that revision. The catalog has 15 published-release summaries, including all 10 published releases after v0.11.31 through the target, with exactly one latest entry.

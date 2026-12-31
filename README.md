@@ -41,11 +41,26 @@ The dashboard and MCP examples are explicitly illustrative. They never connect t
 
 ## Content maintenance
 
-`src/lib/content.ts` is the central source for the reviewed UWAS version, installation command, documentation, feature descriptions and recent release summaries. `src/app/download/page.tsx` holds the reviewed release asset names and sizes. Update these together when UWAS publishes a release. Read `docs/SOURCE-REVIEW.md` for the source snapshot and important corrections.
+Release information is generated from `uwaserver/uwas`, rather than edited in page components:
 
-The current content snapshot targets **UWAS v0.11.44** (December 1, 2026), revision `ffddadc6e113481b73df38e4985b46f7afa1f730`. Documentation references point to that reviewed revision. The changelog follows published GitHub releases; tag-only changes are summarized under the release that shipped them. Upgrade guidance covers PHP management and worker permissions, backup completeness, migration conflicts, deploy lifecycle and management API changes since v0.11.31.
+- `public/release-info.json` contains the latest stable version, publication date, resolved commit, five binary URLs and byte sizes, checksum URL and a snapshot fingerprint. It is also served publicly so scheduled runs can compare against the deployed site.
+- `src/data/changelog.json` contains the latest 25 published stable releases, with entries extracted from `CHANGELOG.md` at that same commit. A historical entry without a matching section uses its GitHub release notes. Drafts, prereleases, tag-only versions and `Unreleased` are excluded.
+- `src/lib/release-info.ts` provides the shared release data to the banner, home, downloads, footer and structured metadata. Changelog Markdown is rendered on the server, with raw HTML and remote images disabled and unsafe URLs filtered.
 
-The source review is a product/content review, not a security certification or a complete code audit of the UWAS server.
+Refresh or verify the checked-in fallback locally:
+
+```sh
+npm run releases:sync
+npm run releases:check
+```
+
+The sync script needs only Node, not installed npm dependencies. It supports lightweight and annotated tags, resolves one immutable source commit, checks the tagged `VERSION`, and requires all five published binaries plus `SHA256SUMS`. Failed validation/network requests leave the previous snapshots intact. `releases:check` never writes and exits nonzero when the fallback is stale. An optional `GITHUB_TOKEN` or `GH_TOKEN` increases GitHub API limits; credentials are sent only to `api.github.com`.
+
+The Pages workflow refreshes release data before main-branch builds and manual runs. Its GitHub Actions schedule checks every ten minutes (minutes 7, 17, 27, 37, 47 and 57); unchanged deployed fingerprints skip installation, build and deployment. Changed release data passes lint, tests, production build, typecheck and export checks before replacing the live site. Scheduled builds use the fresh data in their artifact without committing bot changes. Pull requests use the checked-in fallback and need no upstream network access. Local `npm run build` is also deterministic and uses the fallback; run `releases:sync` first to refresh it.
+
+For immediate upstream integration, the workflow also accepts `repository_dispatch` with event type `uwas-release`, or `workflow_dispatch`. An upstream publisher can dispatch after all assets are uploaded. Cross-repository dispatch needs a credential authorized for the site repository; the upstream repository's default `GITHUB_TOKEN` alone does not grant that access. The ten-minute check works without that extra setup. GitHub may delay schedules under load and disables scheduled workflows in public repositories after 60 days without repository activity; keep Actions enabled or use an upstream dispatch integration for an event-driven path.
+
+Editorial guides remain in `src/lib/content.ts`, with their own `DOCS_VERSION`, `SOURCE_REVISION` and `REVIEW_DATE`. Their current reviewed snapshot is **UWAS v0.11.44**, revision `ffddadc6e113481b73df38e4985b46f7afa1f730`. A release sync does not pretend those guides have been reviewed for a new version. Each guide links to the latest upstream upgrade notes as well as its reviewed source. Read `docs/SOURCE-REVIEW.md` for editorial decisions. This is a product/content review, not server security certification.
 
 ## Branding
 

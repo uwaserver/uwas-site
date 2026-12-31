@@ -14,11 +14,19 @@ async function walk(path) {
 }
 const files = await walk(root);
 const pages = files.filter((p) => extname(p) === ".html");
+const releaseInfo = JSON.parse(await readFile(join(root, "release-info.json"), "utf8"));
+const changelog = JSON.parse(await readFile(resolve("src/data/changelog.json"), "utf8"));
+assert.equal(releaseInfo.snapshotId, changelog.snapshotId, "Mixed release snapshots");
+assert.equal(releaseInfo.sourceRevision, changelog.sourceRevision);
+assert.equal(releaseInfo.version, changelog.releases[0].version);
 const broken = [];
 for (const file of pages) {
   const html = await readFile(file, "utf8");
   assert.match(html, /<h1\b/, `${file}: missing H1`);
   assert.match(html, /<title>[^<]+<\/title>/, `${file}: missing title`);
+  const structured = html.match(/<script type="application\/ld\+json">([^<]+)<\/script>/);
+  assert.ok(structured, `${file}: missing product metadata`);
+  assert.equal(JSON.parse(structured[1]).softwareVersion, releaseInfo.version, `${file}: stale release version`);
   for (const [, id] of html.matchAll(/href="#([^"]+)"/g)) {
     assert.ok(html.includes(`id="${id}"`), `${file}: broken anchor #${id}`);
   }

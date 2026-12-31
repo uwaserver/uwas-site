@@ -1,0 +1,52 @@
+{
+  "repository": "uwaserver/uwas",
+  "version": "v0.11.52",
+  "publishedAt": "2026-12-31T02:21:44Z",
+  "releaseUrl": "https://github.com/uwaserver/uwas/releases/tag/v0.11.52",
+  "sourceRevision": "4038fee857c160a24f03a9f4b1497440516df702",
+  "changelogUrl": "https://github.com/uwaserver/uwas/blob/4038fee857c160a24f03a9f4b1497440516df702/CHANGELOG.md",
+  "upgradeUrl": "https://github.com/uwaserver/uwas/blob/4038fee857c160a24f03a9f4b1497440516df702/UPGRADING.md",
+  "assets": [
+    {
+      "platform": "Linux",
+      "arch": "x86-64",
+      "name": "uwas-linux-amd64",
+      "bytes": 21225634,
+      "url": "https://github.com/uwaserver/uwas/releases/download/v0.11.52/uwas-linux-amd64"
+    },
+    {
+      "platform": "Linux",
+      "arch": "ARM64",
+      "name": "uwas-linux-arm64",
+      "bytes": 19726498,
+      "url": "https://github.com/uwaserver/uwas/releases/download/v0.11.52/uwas-linux-arm64"
+    },
+    {
+      "platform": "macOS",
+      "arch": "Intel",
+      "name": "uwas-darwin-amd64",
+      "bytes": 21609952,
+      "url": "https://github.com/uwaserver/uwas/releases/download/v0.11.52/uwas-darwin-amd64"
+    },
+    {
+      "platform": "macOS",
+      "arch": "Apple Silicon",
+      "name": "uwas-darwin-arm64",
+      "bytes": 20184562,
+      "url": "https://github.com/uwaserver/uwas/releases/download/v0.11.52/uwas-darwin-arm64"
+    },
+    {
+      "platform": "Windows",
+      "arch": "x86-64",
+      "name": "uwas-windows-amd64.exe",
+      "bytes": 21629440,
+      "url": "https://github.com/uwaserver/uwas/releases/download/v0.11.52/uwas-windows-amd64.exe"
+    }
+  ],
+  "checksums": {
+    "name": "SHA256SUMS",
+    "bytes": 423,
+    "url": "https://github.com/uwaserver/uwas/releases/download/v0.11.52/SHA256SUMS"
+  },
+  "snapshotId": "63ca5cce308ad0a497cf302823ba8e389394de6c3ea75ca1aab19f6598bc8417"
+}
